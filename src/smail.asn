@@ -1,0 +1,44 @@
+-- smail wire format (see design.md section 6). Encoded with DER.
+Smail DEFINITIONS IMPLICIT TAGS ::= BEGIN
+
+Fingerprint ::= OCTET STRING (SIZE(20))
+MessageId ::= OCTET STRING (SIZE(16))
+
+Packet ::= SEQUENCE {
+  header   Header,
+  payload  OCTET STRING
+}
+
+Header ::= SEQUENCE {
+  version  INTEGER,
+  id       MessageId,
+  mtype    ENUMERATED { register(0), send(1) },
+  from     [0] Fingerprint OPTIONAL,
+  to       [1] Fingerprint OPTIONAL,
+  flags    BIT STRING { ack(0) },
+  rcode    [2] ENUMERATED { success(1), failure(3) } OPTIONAL
+}
+
+Register ::= SEQUENCE {
+  publicKey  OCTET STRING,
+  signature  OCTET STRING
+}
+
+Tbs ::= CHOICE {
+  register  [0] OCTET STRING (SIZE(32)),
+  send      [1] Send,
+  sendAck   [2] SendAck
+}
+
+Send ::= SEQUENCE {
+  id    MessageId,
+  to    Fingerprint,
+  body  UTF8String
+}
+
+SendAck ::= SEQUENCE {
+  id      MessageId,
+  sender  Fingerprint
+}
+
+END
